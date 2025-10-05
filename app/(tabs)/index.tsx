@@ -1,98 +1,198 @@
+import { ImageBackground, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
+import { getPsalmOfTheDay, getFirstLine } from '@/lib/psalms';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const psalm = getPsalmOfTheDay();
+  const insets = useSafeAreaInsets();
+  const currentDate = new Date();
+  const dateString = currentDate.toLocaleDateString('en-US', { 
+    month: 'long', 
+    day: 'numeric' 
+  });
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <View style={styles.container}>
+      {/* Background Image */}
+      <ImageBackground
+        source={{ uri: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1080&q=80' }}
+        style={styles.backgroundImage}
+        imageStyle={styles.backgroundImageStyle}
+      >
+        {/* Header */}
+        <View style={[styles.header, { paddingTop: insets.top + 8 }] }>
+          <IconSymbol name="leaf.fill" size={24} color="#4A4A4A" />
+          <Text style={styles.appTitle}>Psalmody</Text>
+          <Text style={styles.dateText}>{dateString}</Text>
+        </View>
+
+        {/* Main Content */}
+        <View style={styles.content}>
+          {/* Psalm of the Day Card */}
+          <View style={styles.psalmCard}>
+            <Text style={styles.cardLabel}>PSALM OF THE DAY</Text>
+            <Text style={styles.psalmNumber}>Psalm {psalm.id}</Text>
+            <Text style={styles.psalmText}>{getFirstLine(psalm)}</Text>
+          </View>
+
+          {/* Today's Affirmation Card */}
+          <View style={styles.affirmationCard}>
+            <Text style={styles.cardLabel}>TODAY'S AFFIRMATION</Text>
+            <Text style={styles.affirmationText}>I am calm, centered, and at peace.</Text>
+            <View style={styles.editAffirmation}>
+              <IconSymbol name="pencil" size={16} color="#8A8A8A" />
+              <Text style={styles.editText}>Edit or generate your own</Text>
+            </View>
+          </View>
+
+          {/* Play Button */}
+          <Link href={`/player/${psalm.id}`} asChild>
+            <TouchableOpacity style={styles.playButton}>
+              <IconSymbol name="play.fill" size={32} color="white" />
+            </TouchableOpacity>
+          </Link>
+
+          {/* Choose Different Psalm */}
+          <Link href="/(tabs)/search" asChild>
+            <TouchableOpacity style={styles.choosePsalmLink}>
+              <Text style={styles.choosePsalmText}>Choose a different Psalm</Text>
+            </TouchableOpacity>
+          </Link>
+        </View>
+      </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
+  backgroundImage: {
+    flex: 1,
+  },
+  backgroundImageStyle: {
+    opacity: 0.8,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 20,
+  },
+  appTitle: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: '#4A4A4A',
+    fontFamily: 'System',
+  },
+  dateText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#4A4A4A',
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingBottom: 100, // Space for tab bar
+  },
+  psalmCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 24,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  affirmationCard: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 32,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  cardLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#8A8A8A',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  psalmNumber: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#2C2C2C',
+    marginBottom: 12,
+    fontFamily: 'System',
+  },
+  psalmText: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#4A4A4A',
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
+  affirmationText: {
+    fontSize: 16,
+    lineHeight: 22,
+    color: '#4A4A4A',
+    fontStyle: 'italic',
+    marginBottom: 12,
+  },
+  editAffirmation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  editText: {
+    fontSize: 14,
+    color: '#8A8A8A',
+  },
+  playButton: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#2563EB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginBottom: 24,
+    shadowColor: '#2563EB',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  choosePsalmLink: {
+    alignSelf: 'center',
+  },
+  choosePsalmText: {
+    fontSize: 16,
+    color: '#8A8A8A',
+    textAlign: 'center',
   },
 });

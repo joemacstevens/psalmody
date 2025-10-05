@@ -43,6 +43,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "04845c1e-7515-4bef-802e-7aab55406283"
+      }
+    },
+    "owner": "ajeo.design"
   }
 }
